@@ -29,10 +29,11 @@ class RandomSubset:
 
 
 class TrivialAugmentBounded:
-    """RandAugment with 1 op and a random magnitude from 0 to max per image."""
+    """"RandAugment with num_ops ops and a random magnitude from 0 to max per image"""
     
-    def __init__(self, maximum_strength=18):
-        self.randaugment = T.RandAugment(num_ops=1, interpolation=T.InterpolationMode.BILINEAR)
+    def __init__(self, maximum_strength=18, num_ops=1):
+        self.num_ops = num_ops
+        self.randaugment = T.RandAugment(num_ops=num_ops, interpolation=T.InterpolationMode.BILINEAR)
         self.maximum_strength = maximum_strength
    
     def __call__(self, img):
@@ -41,7 +42,7 @@ class TrivialAugmentBounded:
         return img
        
     def __repr__(self):
-        return f"TrivialAugmentBounded(maximum_strength={self.maximum_strength})"
+        return f"TrivialAugmentBounded(maximum_strength={self.maximum_strength}, num_of_ops={self.num_ops})"
 
 class RandAugmentDropOps(T.RandAugment):
     """RandAugment with some operations removed from its pool."""
@@ -164,6 +165,7 @@ class GSVCitiesDataModule(pl.LightningDataModule):
             # RandAugment's ops, 1 per image, random magnitude 0–18 (mean 9 = RandAugment's): aims for TrivialAugment's cost with RandAugment's accuracy
             'trivialaugment_bounded': TrivialAugmentBounded(maximum_strength=18),
             'randaugment': T.RandAugment(num_ops=3, interpolation=T.InterpolationMode.BILINEAR),  # original MixVPR default
+            'randaugment_random_strength': TrivialAugmentBounded(maximum_strength=18, num_ops=3),
             # Control
             'randaugment_1op': T.RandAugment(num_ops=1, interpolation=T.InterpolationMode.BILINEAR),
             # RQ2: RandAugment without its colour/histogram ops
