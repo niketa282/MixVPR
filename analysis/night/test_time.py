@@ -20,7 +20,7 @@ import sys
 
 import torch
 import torchvision.transforms as T
-from PIL import Image
+from PIL import Image, ImageOps
 from torch.utils.data import Dataset
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -55,6 +55,7 @@ def interventions(input_type):
     gray = input_type == 'gray'
     out = {'none': ('base', make(gray=gray)),
            'grayworld_q': ('base', make(gray_world, gray)),
+           'equalize_q': ('base', make(ImageOps.equalize, gray)),
            'lumstretch_q': ('base', make(luminance_stretch, gray)),
            'both_q': ('base', make(lambda im: luminance_stretch(gray_world(im)), gray))}
     if not gray:
