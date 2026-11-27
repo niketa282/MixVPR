@@ -11,3 +11,5 @@ results/**
 scratch_*
 # research plan, kept private
 results/plot_gantt.py
+# document scripts contain findings text, kept private
+results/doc_scripts/
