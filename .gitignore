@@ -9,3 +9,5 @@ results/**
 !results/**/*.py
 !results/**/README.md
 scratch_*
+# research plan, kept private
+results/plot_gantt.py
