@@ -37,10 +37,10 @@ POLICIES = {
             'randaugment': T.RandAugment(num_ops=3, interpolation=T.InterpolationMode.BILINEAR),
             'randaugment_1op': T.RandAugment(num_ops=1, interpolation=T.InterpolationMode.BILINEAR),
             'trivialaugment': T.TrivialAugmentWide(interpolation=T.InterpolationMode.BILINEAR),
-            'trivialaugment_bounded_2op': T.RandomChoice([T.RandAugment(num_ops=2, magnitude=m, interpolation=T.InterpolationMode.BILINEAR) for m in range(0, 19)]),
             'trivialaugment_bounded': TrivialAugmentBounded(maximum_strength=18),
             'trivialaugment_weighted': TrivialAugmentWeighted(colour_ops=["Color", "Equalize", "Solarize", "Posterize"], interpolation=T.InterpolationMode.BILINEAR),
-             'colour_plus_one': ColourPlusOneAugment(colour_ops=["Color", "Equalize", "Solarize", "Posterize"], interpolation=T.InterpolationMode.BILINEAR)
+            'randaugment_random_strength': TrivialAugmentBounded(maximum_strength=18, num_ops=3),
+            'colour_plus_one': ColourPlusOneAugment(colour_ops=["Color", "Equalize", "Solarize", "Posterize"], interpolation=T.InterpolationMode.BILINEAR)
 }
 
 POST = T.Compose([T.ToTensor(), T.Normalize(IMAGENET_MEAN_STD['mean'], IMAGENET_MEAN_STD['std'])])
