@@ -57,10 +57,11 @@ def interventions(input_type):
            'grayworld_q': ('base', make(gray_world, gray)),
            'equalize_q': ('base', make(ImageOps.equalize, gray)),
            'lumstretch_q': ('base', make(luminance_stretch, gray)),
-           'both_q': ('base', make(lambda im: luminance_stretch(gray_world(im)), gray))}
+           'both_q': ('base', make(lambda im: luminance_stretch(gray_world(im)), gray)),
+           'equalize_both': ('equalize', make(ImageOps.equalize, gray))}
     if not gray:
         out['gray_both'] = ('gray', make(gray=True))
-    db_tfs = {'base': make(gray=gray), 'gray': make(gray=True)}
+    db_tfs = {'base': make(gray=gray), 'gray': make(gray=True), 'equalize': make(ImageOps.equalize, gray)}
     return out, db_tfs
 
 

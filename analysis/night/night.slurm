@@ -15,5 +15,5 @@ conda activate mixvpr
 cd /iridisfs/home/ng3n18/projects/MixVPR
 
 echo "git commit: $(git rev-parse HEAD)"
-python analysis/night/test_time.py --input rgb  --conditions none --out results/night_analysis/test_time_equalize.csv
-python analysis/night/test_time.py --input gray --conditions none --out results/night_analysis/test_time_equalize.csv
+python analysis/night/test_time.py --input rgb  --conditions none --out results/night_analysis/test_time_equalize_both.csv
+python analysis/night/test_time.py --input gray --conditions none --out results/night_analysis/test_time_equalize_both.csv
