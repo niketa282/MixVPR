@@ -199,6 +199,7 @@ class GSVCitiesDataModule(pl.LightningDataModule):
             'randaugment_random_strength': TrivialAugmentBounded(maximum_strength=18, num_ops=3),
             # Control
             'randaugment_1op': T.RandAugment(num_ops=1, interpolation=T.InterpolationMode.BILINEAR),
+             'randaugment_2op': T.RandAugment(num_ops=2, interpolation=T.InterpolationMode.BILINEAR),
             # RQ2: RandAugment without its colour/histogram ops
             'randaugment_no_colour': RandAugmentDropOps(drop_ops=["Color", "Equalize", "Solarize", "Posterize"],
                                                         num_ops=3, interpolation=T.InterpolationMode.BILINEAR),
@@ -215,7 +216,7 @@ class GSVCitiesDataModule(pl.LightningDataModule):
            # AugMix (Hendrycks et al., ICLR 2020): 3 chains of 1-3 random ops (severity 3), mixed with random weights and
            # blended with the original image; augmentation only, without the JSD consistency loss. all_ops=True (default)
            # keeps brightness/contrast/colour/sharpness, as in RandAugment and TrivialAugment
-
+            
             'augmix': T.AugMix(interpolation=T.InterpolationMode.BILINEAR),
             'crop':        T.RandomResizedCrop(image_size, scale=(0.7, 1.0), ratio=(0.9, 1.1),
                                                interpolation=T.InterpolationMode.BILINEAR),
