@@ -207,6 +207,8 @@ class GSVCitiesDataModule(pl.LightningDataModule):
                                                         num_ops=3, interpolation=T.InterpolationMode.BILINEAR),
             'trivialaugment_weighted': TrivialAugmentWeighted(colour_ops=["Color", "Equalize", "Solarize", "Posterize"], interpolation=T.InterpolationMode.BILINEAR),
             
+            'randaugment_random_strength_2op': TrivialAugmentBounded(maximum_strength=18, num_ops=2),
+            
             'colour_plus_one': ColourPlusOneAugment(colour_ops=["Color", "Equalize", "Solarize", "Posterize"], interpolation=T.InterpolationMode.BILINEAR),
             # TrivialAugment (Mueller & Hutter, ICCV 2021): one random op per image, random magnitude, no tuning
             'trivialaugment': T.TrivialAugmentWide(interpolation=T.InterpolationMode.BILINEAR),
