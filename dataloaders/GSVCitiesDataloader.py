@@ -4,7 +4,8 @@ from torchvision import transforms as T
 
 from dataloaders.GSVCitiesDataset import GSVCitiesDataset
 from . import PittsburgDataset
-from . import MapillaryDataset
+# MapillaryDataset is imported lazily in setup(): it checks a hardcoded
+# relative path at import time and would crash when MSLS is not available.
 
 from prettytable import PrettyTable
 
@@ -54,7 +55,7 @@ class GSVCitiesDataModule(pl.LightningDataModule):
                  mean_std=IMAGENET_MEAN_STD,
                  batch_sampler=None,
                  random_sample_from_each_place=True,
-                 val_set_names=['pitts30k_val', 'msls_val']
+                 val_set_names=['pitts30k_val', 'pitts30k_test']
                  ):
         super().__init__()
         self.batch_size = batch_size
@@ -113,6 +114,7 @@ class GSVCitiesDataModule(pl.LightningDataModule):
                     self.val_datasets.append(PittsburgDataset.get_whole_val_set(
                         input_transform=self.valid_transform))
                 elif valid_set_name.lower() == 'msls_val':
+                    from . import MapillaryDataset
                     self.val_datasets.append(MapillaryDataset.MSLS(
                         input_transform=self.valid_transform))
                 else:

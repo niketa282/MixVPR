@@ -233,9 +233,9 @@ if __name__ == '__main__':
         shuffle_all=False, # shuffle all images or keep shuffling in-city only
         random_sample_from_each_place=True,
         image_size=(320, 320),
-        num_workers=28,
+        num_workers=16, #28,
         show_data_stats=True,
-        val_set_names=['pitts30k_val', 'pitts30k_test', 'msls_val'], # pitts30k_val, pitts30k_test, msls_val
+        val_set_names=['pitts30k_val', 'pitts30k_test'], # val selects checkpoints; test is reported only (msls_val needs MSLS data)
     )
     
     # examples of backbones
@@ -245,10 +245,10 @@ if __name__ == '__main__':
     # swinv2_base_window12to16_192to256_22kft1k
     model = VPRModel(
         #---- Encoder
-        backbone_arch='resnet50',
+        backbone_arch='mobilenet_v2',
         pretrained=True,
-        layers_to_freeze=2,
-        layers_to_crop=[4], # 4 crops the last resnet layer, 3 crops the 3rd, ...etc
+        layers_to_freeze=4,
+        #layers_to_crop=[4], # 4 crops the last resnet layer, 3 crops the 3rd, ...etc
         
         #---- Aggregator
         # agg_arch='CosPlace',
@@ -262,7 +262,7 @@ if __name__ == '__main__':
         #             'out_channels': 2048},
 
         agg_arch='MixVPR',
-        agg_config={'in_channels' : 1024,
+        agg_config={'in_channels' : 96,
                 'in_h' : 20,
                 'in_w' : 20,
                 'out_channels' : 1024,
@@ -312,7 +312,7 @@ if __name__ == '__main__':
         callbacks=[checkpoint_cb],# we only run the checkpointing callback (you can add more)
         reload_dataloaders_every_n_epochs=1, # we reload the dataset to shuffle the order
         log_every_n_steps=20,
-        # fast_dev_run=True # uncomment or dev mode (only runs a one iteration train and validation, no checkpointing).
+        #fast_dev_run=True # uncomment or dev mode (only runs a one iteration train and validation, no checkpointing).
     )
 
     # we call the trainer, we give it the model and the datamodule
