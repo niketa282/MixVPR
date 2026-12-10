@@ -35,6 +35,9 @@ def load_pitts30k_test(image_size=IMAGE_SIZE):
     """Load the dataset once; pass it to evaluate() as many times as you like."""
     return PittsburgDataset.get_whole_test_set(input_transform=get_transform(image_size))
 
+def load_pitts30k_val(image_size=IMAGE_SIZE):
+    """Load the val dataset once; pass it to evaluate() as many times as you like."""
+    return PittsburgDataset.get_whole_val_set(input_transform=get_transform(image_size))
 
 @torch.no_grad()
 def compute_descriptors(model, loader):
@@ -78,12 +81,22 @@ def evaluate(model, ds, k_values=(1, 5, 10), batch_size=64, num_workers=4,
 
 
 if __name__ == '__main__':
-    from compression.models import load_resnet50_baseline
-
+    from compression.models import load_resnet50_baseline, load_mobilenetv2_baseline
+    
+    ds = load_pitts30k_test()
     model = load_resnet50_baseline().to('cuda')
-    r = evaluate(model, load_pitts30k_test(), print_results=True,
+    r = evaluate(model, ds, print_results=True,
                  name='pitts30k_test (ResNet50 baseline)')
     print(r)
     assert abs(r[1] - 91.64) < 0.01 and abs(r[5] - 95.55) < 0.01, \
         'does not match the baseline (91.64 / 95.55)'
     print('OK: matches the ResNet50 baseline')
+    
+    model = load_mobilenetv2_baseline().to('cuda')
+    r = evaluate(model, ds, print_results=True,
+                 name='pitts30k_test (MobileNetV2 baseline)')
+    print(r)
+    assert abs(r[1] - 88.57) < 0.01 and abs(r[5] - 94.47) < 0.01, \
+        'does not match the baseline (88.57 / 94.47)'
+    print('OK: matches the MobileNetV2 baseline')
+

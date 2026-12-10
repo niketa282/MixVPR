@@ -23,7 +23,7 @@ import time
 
 import torch
 
-from compression.evaluate import evaluate, load_pitts30k_test
+from compression.evaluate import evaluate, load_pitts30k_val
 from compression.models import load_resnet50_baseline, load_mobilenetv2_baseline
 
 
@@ -86,11 +86,11 @@ if __name__ == '__main__':
     p.add_argument('--model', choices=['resnet50', 'mobilenetv2'], default='resnet50')
     args = p.parse_args()
     if args.out is None:
-        args.out = f'logs/sensitivity_{args.model}_finegrained.json'
+        args.out = f'logs/sensitivity_{args.model}_finegrained_val.json'
     
     loaders = {'resnet50': load_resnet50_baseline, 'mobilenetv2': load_mobilenetv2_baseline}
     model = loaders[args.model]().to('cuda')
-    results = scan(model, load_pitts30k_test(), args.ratios, args.max_layers)
+    results = scan(model, load_pitts30k_val(), args.ratios, args.max_layers)
 
     with open(args.out, 'w') as f:
         json.dump(results, f, indent=2)
