@@ -38,6 +38,6 @@ def plot_heatmap(drops, ratios, layer_names, png_path, title):
         
         
 if __name__ == '__main__':
-    results = load_results('logs/sensitivity_resnet50_finegrained.json')
+    results = load_results('logs/sensitivity_resnet50_finegrained_low.json')
     drops, ratios, layer_names = build_drop_matrix(results)
     plot_heatmap(drops, ratios, layer_names,'logs/sensitivity_test_ResNet50.png','Fine-grained sensitivity scan of ResNet50')

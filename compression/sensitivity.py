@@ -24,7 +24,7 @@ import time
 import torch
 
 from compression.evaluate import evaluate, load_pitts30k_test
-from compression.models import load_resnet50_baseline
+from compression.models import load_resnet50_baseline, load_mobilenetv2_baseline
 
 
 def scannable_convs(model):
@@ -80,12 +80,16 @@ def scan(model, ds, ratios, max_layers=None):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('--ratios', type=float, nargs='+', default=[0.1, 0.2, 0.3, 0.5])
+    p.add_argument('--ratios', type=float, nargs='+', default=[0.1, 0.2, 0.3, 0.5, 0.7, 0.8, 0.9])
     p.add_argument('--max-layers', type=int, default=None, help='scan only the first N layers (for testing)')
-    p.add_argument('--out', default='logs/sensitivity_resnet50_finegrained.json')
+    p.add_argument('--out', default=None)
+    p.add_argument('--model', choices=['resnet50', 'mobilenetv2'], default='resnet50')
     args = p.parse_args()
-
-    model = load_resnet50_baseline().to('cuda')
+    if args.out is None:
+        args.out = f'logs/sensitivity_{args.model}_finegrained.json'
+    
+    loaders = {'resnet50': load_resnet50_baseline, 'mobilenetv2': load_mobilenetv2_baseline}
+    model = loaders[args.model]().to('cuda')
     results = scan(model, load_pitts30k_test(), args.ratios, args.max_layers)
 
     with open(args.out, 'w') as f:
