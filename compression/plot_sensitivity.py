@@ -21,7 +21,7 @@ def build_drop_matrix(results):
     return drops, ratios, layer_names
     
 def plot_heatmap(drops, ratios, layer_names, png_path, title):
-    fig, ax = plt.subplots()
+    fig, ax = plt.subplots(figsize=(6, 12))
     im = ax.imshow(drops, cmap='Reds', aspect='auto', vmin=0)
     fig.colorbar(im, ax=ax, label='R@1 drop (percentage points)')
     ax.set_xticks(range(len(ratios))) 
@@ -38,8 +38,6 @@ def plot_heatmap(drops, ratios, layer_names, png_path, title):
         
         
 if __name__ == '__main__':
-    results = load_results('logs/sensitivity_test.json')
+    results = load_results('logs/sensitivity_resnet50_finegrained.json')
     drops, ratios, layer_names = build_drop_matrix(results)
-    plot_heatmap(drops, ratios, layer_names,'logs/sensitivity_test1.png','Fine-grained sensitivity scan of ResNet50')
-    
-    
+    plot_heatmap(drops, ratios, layer_names,'logs/sensitivity_test_ResNet50.png','Fine-grained sensitivity scan of ResNet50')
