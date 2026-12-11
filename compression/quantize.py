@@ -1,7 +1,8 @@
 import torch
 
-from compression.models import load_mobilenetv2_baseline
+from compression.models import load_mobilenetv2_baseline, load_resnet50_baseline
 from compression.sensitivity import scannable_convs
+from compression.evaluate import evaluate, load_pitts30k_test
 
 def quantize_weights(w):
     'round weights to INT8 and back, so we can see the effect of the rounding'
@@ -13,14 +14,19 @@ def quantize_weights(w):
     w_new = q * scale 
     return q, w_new
 
+@torch.no_grad()
+def quantize_model_(model):
+    'round every layer\'s weights to INT8 and back, in place'
+    for name, conv in scannable_convs(model):
+        # TODO 1: get q and w_new for this layer's weights
+        q, w_new = quantize_weights(conv.weight)
+        # TODO 2: put the new weights into the layer
+        conv.weight.copy_(w_new)
+
 
 if __name__ == '__main__':
-    model = load_mobilenetv2_baseline()
-    name, conv = scannable_convs(model)[0]
-    w = conv.weight.detach()
-    q, w_new = quantize_weights(w)
-
-    print(name, w.shape)
-    print('fraction that became zero:', (q == 0).float().mean())
-    print('biggest weight in channel 0:', w[0].abs().max())
-    print('biggest weight in each channel:', w.abs().amax(dim=(1, 2, 3)))
+    model = load_resnet50_baseline().to('cuda')
+    quantize_model_(model)
+    r = evaluate(model, load_pitts30k_test())
+    print('R@1:', r[1], ' R@5:', r[5])
+    print('drop in R@1:', round(91.64 - r[1], 2))
