@@ -15,6 +15,8 @@ import json
 import matplotlib.pyplot as plt
 import numpy as np
 
+COLOUR_CAP = 10 
+
 
 def load_results(filename):
     with open(filename) as f:
@@ -50,9 +52,13 @@ def join_results(filenames):
 
 # ---- how to group and label each model's layers -------------------------------------
 
+# Panel titles give the size of the feature map each stage outputs, at 320 px input
+RESNET50_STAGES = {'layer1': 'layer1 (80×80)', 'layer2': 'layer2 (40×40)', 'layer3': 'layer3 (20×20)'}
+
+
 def resnet50_stage(name):
-    # 'model.layer2.0.conv1' -> 'layer2'
-    return name.split('.')[1]
+    # 'model.layer2.0.conv1' -> 'layer2 (40×40)'
+    return RESNET50_STAGES[name.split('.')[1]]
 
 
 def resnet50_short(name):
@@ -60,13 +66,16 @@ def resnet50_short(name):
     return name.replace('model.layer', '').replace('downsample.0', 'ds')
 
 
-# MobileNetV2 blocks grouped by output size at 320 px input
-MNV2_STAGES = {1: '160x160', 2: '80x80', 3: '80x80', 4: '40x40', 5: '40x40', 6: '40x40'}
-
-
 def mobilenetv2_stage(name):
+    # MobileNetV2 has no stage names, so its blocks are grouped by output size
     block = int(name.split('.')[1])          # 'features.4.conv.1.0' -> 4
-    return MNV2_STAGES.get(block, '20x20')   # blocks 7-13
+    if block == 1:
+        return 'Block 1 (160×160)'
+    if block <= 3:
+        return 'Blocks 2–3 (80×80)'
+    if block <= 6:
+        return 'Blocks 4–6 (40×40)'
+    return 'Blocks 7–13 (20×20)'
 
 
 def mobilenetv2_short(name):
@@ -119,7 +128,7 @@ def plot_heatmap(drops, ratios, layer_names, model, png_path):
     for i, name in enumerate(layer_names):
         stages.setdefault(info['stage'](name), []).append(i)
 
-    m = np.max(np.abs(drops))
+    m =  COLOUR_CAP
 
     # Fixed layout in inches, so every cell in every panel is the same square size.
     cell = 0.42                    # size of one cell
@@ -145,7 +154,7 @@ def plot_heatmap(drops, ratios, layer_names, model, png_path):
         x += w + gap
 
     cax = fig.add_axes([(x + 0.1) / fig_w, bottom / fig_h, 0.15 / fig_w, max_rows * cell / fig_h])
-    fig.colorbar(im, cax=cax, label='R@1 drop (percentage points)')
+    fig.colorbar(im, cax=cax, label='R@1 drop (percentage points, capped at 10)',  extend='max')
     fig.text(0.5 * x / fig_w, 0.25 / fig_h, 'Fraction of layer weights pruned', ha='center', fontsize=10)
     fig.suptitle(f'Fine-grained sensitivity scan of {info["title"]}', y=1 - 0.15 / fig_h)
     fig.savefig(png_path, bbox_inches='tight', dpi=200)
