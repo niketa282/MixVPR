@@ -14,6 +14,11 @@ def quantize_weights(w):
     w_new = q * scale 
     return q, w_new
 
+def quantize_activations(x, scale):
+    q = torch.round(x / scale)
+    q = torch.clamp(q, -127, 127)
+    return q * scale
+
 @torch.no_grad()
 def quantize_model_(model):
     'round every layer\'s weights to INT8 and back, in place'
@@ -30,3 +35,6 @@ if __name__ == '__main__':
     r = evaluate(model, load_pitts30k_test())
     print('R@1:', r[1], ' R@5:', r[5])
     print('drop in R@1:', round(91.64 - r[1], 2))
+    
+    x = torch.tensor([0.50, 1.01, 2.54, 3.00])
+    print(quantize_activations(x, 0.02))
