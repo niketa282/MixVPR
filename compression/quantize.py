@@ -1,8 +1,10 @@
 import torch
-
+import numpy as np
+from dataloaders.GSVCitiesDataloader import TRAIN_CITIES
+from dataloaders.GSVCitiesDataset import GSVCitiesDataset
 from compression.models import load_mobilenetv2_baseline, load_resnet50_baseline
 from compression.sensitivity import scannable_convs
-from compression.evaluate import evaluate, load_pitts30k_test, load_pitts30k_val
+from compression.evaluate import evaluate, load_pitts30k_test, load_pitts30k_val, get_transform
 
 def quantize_weights(w):
     'round weights to INT8 and back, so we can see the effect of the rounding'
@@ -28,6 +30,15 @@ def quantize_model_(model):
         q, w_new = quantize_weights(conv.weight)
         # TODO 2: put the new weights into the layer
         conv.weight.copy_(w_new)
+
+def load_calibration_batches(n=500, batch_size=50, seed=0):
+    '500 training images from 23 cities, one per place, in batches of 50'
+    np.random.seed(seed)      # same images every time
+    ds = GSVCitiesDataset(cities=TRAIN_CITIES,
+                          img_per_place=1, transform=get_transform())
+    step = len(ds) // n       # spread the 500 evenly across all the places
+    images = torch.stack([ds[i * step][0][0] for i in range(n)])
+    return images.split(batch_size)
 
 # Find each layer's biggest number
 @torch.no_grad()
@@ -65,19 +76,16 @@ def round_activations_(model, biggest):
         conv.register_forward_pre_hook(make_rounder(scale))
 
 if __name__ == '__main__':
-    model = load_resnet50_baseline().to('cuda')
-    quantize_model_(model)
-    r = evaluate(model, load_pitts30k_test())
-    print('R@1:', r[1], ' R@5:', r[5])
-    print('drop in R@1:', round(91.64 - r[1], 2))
-    
-    ds = load_pitts30k_val()
-    images = torch.stack([ds[i][0] for i in range(8)])
-    model = load_mobilenetv2_baseline()
-    with torch.no_grad():
-        biggest = calibrate(model, [images[:4], images[4:]])
-        before = model(images)
+    batches = [b.to('cuda') for b in load_calibration_batches()]
+    test = load_pitts30k_test()
+    for load_model, baseline in [(load_mobilenetv2_baseline, 88.57),
+                                 (load_resnet50_baseline, 91.64)]:
+        model = load_model().to('cuda')
+        # TODO 1: calibrate the model on batches, save the result as biggest
+        biggest = calibrate(model, batches)
+        # TODO 2: round the weights
         quantize_model_(model)
+        # TODO 3: round the activations
         round_activations_(model, biggest)
-        after = model(images)
-    print('similarity:', (before * after).sum(dim=1))
+        r = evaluate(model, test)
+        print(load_model.__name__, r, 'drop in R@1:', round(baseline - r[1], 2))
