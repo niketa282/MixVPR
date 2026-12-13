@@ -29,19 +29,29 @@ def prune_by_int8_(conv, ratio):
     rank = q.abs() + 0.5 * torch.rand_like(q)    # break ties at random
     smallest = rank.flatten().argsort()[:k]      # positions of the k smallest
     conv.weight.view(-1)[smallest] = 0
+    
+    
+def quantize_then_prune_(model, layer_ratios, batches):
+    'Q→P: quantize first, prune by the INT8 numbers, then re-calibrate'
+    # TODO 1: round the weights to INT8
+    quantize_model_(model)
+    for name, conv in scannable_convs(model):
+        # TODO 2: prune this layer with prune_by_int8_, using its own ratio
+        prune_by_int8_(conv, layer_ratios[name])
+    # TODO 3: calibrate, save the result as biggest
+    biggest = calibrate(model, batches)
+    # TODO 4: round the activations
+    round_activations_(model, biggest)
 
 if __name__ == '__main__':
-    '''
     with open('results/ratios_mobilenetv2_finegrained.json') as f:
         all_ratios = json.load(f)
     batches = [b.to('cuda') for b in load_calibration_batches()]
+    test = load_pitts30k_test()
 
-    model = load_mobilenetv2_baseline().to('cuda')
-    prune_then_quantize_(model, all_ratios['0.3'], batches)
-    print('sparsity:', measure_sparsity(model)) # measure sparsity counts the zeros in the model, INT8 come after prunning and it can make a few more zeros.
-    print(evaluate(model, load_pitts30k_test()))
-    '''
-    conv = torch.nn.Conv2d(2, 2, 1, bias=False)
-    conv.weight.data = torch.tensor([[1.27, 0.10], [0.05, 0.02]]).view(2, 2, 1, 1)
-    prune_by_int8_(conv, 0.5)
-    print(conv.weight.flatten())
+    for compress_ in [prune_then_quantize_, quantize_then_prune_]:
+        torch.manual_seed(0)      # same random tie-breaks every run
+        model = load_mobilenetv2_baseline().to('cuda')
+        compress_(model, all_ratios['0.3'], batches)
+        print(compress_.__name__, 'sparsity:', round(measure_sparsity(model), 4),
+              evaluate(model, test))
