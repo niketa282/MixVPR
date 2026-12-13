@@ -42,8 +42,28 @@ def quantize_then_prune_(model, layer_ratios, batches):
     biggest = calibrate(model, batches)
     # TODO 4: round the activations
     round_activations_(model, biggest)
+    
+def measure_overlap(load_model, layer_ratios):
+    'of the weights P→Q removes, what fraction does Q→P remove too?'
+    a = load_model()      # will be pruned by real values   (P→Q)
+    b = load_model()      # will be pruned by INT8 numbers  (Q→P)
+    prune_model_(a, layer_ratios)
+    for name, conv in scannable_convs(b):
+        prune_by_int8_(conv, layer_ratios[name])
+
+    both = 0
+    removed = 0
+    for (_, conv_a), (_, conv_b) in zip(scannable_convs(a), scannable_convs(b)):
+        zero_a = conv_a.weight == 0
+        zero_b = conv_b.weight == 0
+        both += (zero_a & zero_b).sum().item()
+        # TODO 1: add the number of weights P→Q removed to `removed`
+        removed += zero_a.sum().item()
+    # TODO 2: return the overlap
+    return both/removed
 
 if __name__ == '__main__':
+    '''
     with open('results/ratios_mobilenetv2_finegrained.json') as f:
         all_ratios = json.load(f)
     batches = [b.to('cuda') for b in load_calibration_batches()]
@@ -55,3 +75,9 @@ if __name__ == '__main__':
         compress_(model, all_ratios['0.3'], batches)
         print(compress_.__name__, 'sparsity:', round(measure_sparsity(model), 4),
               evaluate(model, test))
+    '''
+    with open('results/ratios_mobilenetv2_finegrained.json') as f:
+        all_ratios = json.load(f)
+    for target in all_ratios:
+        torch.manual_seed(0)
+        print(target, round(measure_overlap(load_mobilenetv2_baseline, all_ratios[target]), 3))  
