@@ -10,6 +10,7 @@ def quantize_weights(w):
     'round weights to INT8 and back, so we can see the effect of the rounding'
     # TODO 1: scale = biggest weight (ignoring the minus sign) / 127
     scale = (w.abs().amax(dim=(1, 2, 3), keepdim=True)) / 127
+    scale = scale.clamp(min=1e-12)    # a fully pruned channel would give a scale of 0
     # TODO 2: divide w by the scale and round it, save it as q
     q = torch.round(w / scale)
     # TODO 3: multiply q by the scale to get the final values, save it as w_new
